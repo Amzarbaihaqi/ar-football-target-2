@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+<title>AR Bola Sepak</title>
+
+<style>
+body { margin: 0; overflow: hidden; }
+
+/* Kamera */
+#camera {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Kawasan gol */
+#goal {
+  position: fixed;
+  top: 20%;
+  left: 10%;
+  width: 80%;
+  height: 60%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+
+/* Target */
+.target {
+  border: 2px solid white;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+/* Warna sasaran */
+.t1 { background: red; }
+.t2 { background: yellow; }
+.t3 { background: red; }
+.t4 { background: yellow; }
+.t5 { background: green; }
+.t6 { background: yellow; }
+
+/* Score */
+#scoreBoard {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  background: rgba(0,0,0,0.7);
+  color: white;
+  padding: 10px;
+  font-size: 18px;
+}
+
+/* Flash */
+#flash {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: green;
+  opacity: 0;
+  pointer-events: none; /* supaya tidak block tap */
+  transition: opacity 0.2s ease;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Kamera -->
+<video id="camera" autoplay playsinline></video>
+
+<!-- Kawasan Gol -->
+<div id="goal">
+  <div class="target t1" data-points="5"></div>
+  <div class="target t2" data-points="3"></div>
+  <div class="target t3" data-points="5"></div>
+  <div class="target t4" data-points="3"></div>
+  <div class="target t5" data-points="1"></div>
+  <div class="target t6" data-points="3"></div>
+</div>
+
+<!-- Scoreboard -->
+<div id="scoreBoard">
+  Score: <span id="score">0</span>
+</div>
+
+<!-- Flash Effect -->
+<div id="flash"></div>
+
+<!-- Bunyi -->
+<audio id="sound" src="https://www.fesliyanstudios.com/play-mp3/387"></audio>
+
+<script>
+let score = 0;
+
+// Access kamera belakang
+navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+.then(stream => {
+  document.getElementById("camera").srcObject = stream;
+})
+.catch(err => {
+  alert("Sila benarkan kamera!");
+});
+
+// Function bila sasaran ditekan
+function goal(points){
+  score += points;
+  document.getElementById("score").innerText = score;
+
+  // Bunyi
+  const sound = document.getElementById("sound");
+  sound.currentTime = 0; // reset
+  sound.play();
+
+  // Flash
+  const flash = document.getElementById("flash");
+  flash.style.opacity = 0.5;
+  setTimeout(() => { flash.style.opacity = 0; }, 200);
+}
+
+// Tambah event listener untuk semua target
+const targets = document.querySelectorAll(".target");
+targets.forEach(target => {
+  target.addEventListener("click", () => {
+    const points = parseInt(target.dataset.points);
+    goal(points);
+  });
+  target.addEventListener("touchstart", () => {
+    const points = parseInt(target.dataset.points);
+    goal(points);
+  });
+});
+</script>
+
+</body>
+</html>
